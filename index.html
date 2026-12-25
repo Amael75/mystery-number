@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Mystery Number</title>
+<meta name="description" content="Deduction game: find the secret 3 to 5 digit number.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#d93a26"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mystery Number"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+@font-face{font-family:Rubik;src:url(rubik.woff2) format("woff2");font-weight:300 900}
+:root{color-scheme:light;--bg:#d93a26;--ink:#fff;--case:#ffc629;--edge:#d99a00;--dark:#2a1420;--paper:#fff;--led:#ff4b33}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#7d1c12;--case:#f0b41c;--edge:#b57f00}}
+:root[data-theme=dark]{--bg:#7d1c12;--case:#f0b41c;--edge:#b57f00}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+h1,h2,p,ol{margin:0}
+main{display:grid;gap:24px 48px;padding:16px 16px 40px;max-width:900px;margin:auto;justify-items:center}
+@media(min-width:680px){main{grid-template-columns:minmax(0,340px) minmax(0,1fr);align-items:start;padding-top:32px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+</style></head><body><main>
+<style>
+#case{width:100%;max-width:340px;background:var(--case);border-radius:44px 44px 70px 70px;padding:16px 18px 24px;color:var(--dark);box-shadow:inset 0 3px 0 #ffe38a,inset 0 -10px 0 var(--edge),0 16px 0 #0003}
+#case h1{font-size:24px;font-weight:900;line-height:1.05;text-align:center;margin-bottom:10px}
+#screen{background:var(--dark);border-radius:28px;padding:12px 16px;color:#fff;box-shadow:inset 0 5px 0 #0006}
+#lights{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#lights p{font-size:14px;text-align:center;font-weight:500}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.led{width:23px;height:23px;border-radius:50%;background:#5a2a34;display:grid;place-items:center;font-size:13px;font-weight:700;color:#e3b9bd}
+.led.on{background:var(--led);color:#2a1420;box-shadow:0 0 0 3px #ff4b3355}
+#entry{font-size:30px;font-weight:700;letter-spacing:.3em;text-indent:.3em;text-align:center;line-height:1.2;margin-top:8px;height:36px}
+#ready{display:flex;justify-content:center;align-items:center;gap:8px;font-size:14px;margin-top:4px}
+#ready .led{width:16px;height:16px}
+#msg{text-align:center;font-size:15px;font-weight:500;line-height:1.3;min-height:40px;margin:10px 0 8px;display:grid;place-items:center}
+#keys{display:grid;grid-template-columns:repeat(3,64px);justify-content:space-around;gap:10px 0}
+#keys button{height:54px;border:0;border-radius:50%;background:var(--dark);color:#fff;font-size:24px;font-weight:700;box-shadow:0 5px 0 #0005}
+#keys button:active,#keys button.hit{transform:translateY(4px);box-shadow:0 1px 0 #0005}
+#keys .fn{background:#c12a18}
+</style>
+<section id="case" aria-label="Game console">
+<h1>Mystery Number</h1>
+<div id="screen">
+<div id="lights"><div><p>Present</p><div class="row" id="num"></div></div><div><p>In place</p><div class="row" id="seq"></div></div></div>
+<div id="entry" aria-label="Current entry"></div>
+<div id="ready"><span class="led" id="rdy"></span>Ready</div>
+</div>
+<p id="msg" role="status"></p>
+<div id="keys"></div>
+</section>
+<style>
+#side{width:100%;display:grid;gap:20px}
+#sheet{background:var(--paper);color:#2a1420;padding:18px;border-radius:6px;box-shadow:0 8px 0 #0002}
+h2{font-size:22px;font-weight:900;line-height:1.1}
+#sheet table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
+th{font-size:14px;font-weight:500;text-align:center}th:first-child,td:first-child{text-align:left}
+td{border-top:1px solid #e4c9cd;padding:7px 0;text-align:center;font-size:18px}td:first-child{font-weight:700;letter-spacing:.15em}
+#marks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+#marks button{height:44px;border:2px solid #2a1420;border-radius:10px;background:#fff;font-weight:700;font-size:18px}
+#marks .no{background:#eadfe1;border-color:#eadfe1;color:#77616a;text-decoration:line-through}
+#marks .yes{background:var(--case)}
+.hint{font-size:14px;margin-top:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.acts button{min-height:44px;padding:0 14px;border:2px solid #2a1420;border-radius:22px;background:#fff;font-weight:500}
+.acts button:disabled{opacity:.4;cursor:default}
+#rules ol{padding-left:22px;margin-top:8px}#rules li{margin-bottom:7px}#rules h2{margin-top:4px}
+</style>
+<div id="side">
+<section id="sheet"><h2 id="who">Score sheet</h2>
+<table><thead><tr><th>Guess</th><th>Present</th><th>In place</th></tr></thead><tbody id="log"></tbody></table>
+<p class="hint">Tap a digit to cross it out, tap again to keep it.</p><div id="marks"></div>
+<div class="acts"><button id="undo">Delete a digit</button><button id="give">Show the answer</button></div>
+<p class="hint" id="scores"></p></section>
+<section id="rules"><h2>How to play</h2><ol>
+<li>Press R: the machine picks a secret number. The Ready light comes on.</li>
+<li>Enter 3, 4 or 5 digits, then press E. This first guess sets the length of the game.</li>
+<li>Present counts your digits that are in the number. In place counts those that are also in the right position.</li>
+<li>The secret number never repeats a digit, but your guesses can. Try 777 to test for a 7.</li>
+<li>All the lights flash: you win! Press R for a new number.</li></ol>
+<h2>With friends</h2><ol>
+<li>Same number: after you win, press E and pass the device on. Fewest guesses wins.</li>
+<li>Taking turns: one guess each, and everyone sees the results. Anyone who jumps in out of turn with a wrong answer is out.</li></ol></section>
+</div>
+</main>
+<script>{
+const $=i=>document.getElementById(i),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const led=(n)=>Array.from({length:n},(_,i)=>`<span class="led">${i+1}</span>`).join('');
+$('num').innerHTML=led(5);$('seq').innerHTML=led(5);
+$('keys').innerHTML=[7,8,9,4,5,6,1,2,3,'R',0,'E'].map(k=>`<button data-k="${k}" ${k==='R'?'class="fn" aria-label="R, new number"':k==='E'?'class="fn" aria-label="E, enter"':''}>${k}</button>`).join('');
+$('marks').innerHTML=[0,1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}">${d}</button>`).join('');
+const N=[...$('num').children],S=[...$('seq').children],all=[...N,...S];
+let s,anim=0,last=Date.now(),hide=0,shortTest='';
+const pick=()=>{const a=[...'0123456789'];for(let i=9;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,5).join('')};
+// Present: distinct digits of the guess found in the secret
+const score=(sec,g)=>[[...new Set(g)].filter(c=>sec.includes(c)).length,[...g].filter((c,i)=>sec[i]===c).length];
+const fresh=()=>({secret:pick(),len:0,entry:'',rows:[],phase:'play',marks:{},scores:[],msg:'Enter 3, 4 or 5 digits, then E.'});
+const show=(n,q)=>{N.forEach((e,i)=>e.classList.toggle('on',i<n));S.forEach((e,i)=>e.classList.toggle('on',i<q))};
+const stop=()=>{clearInterval(anim);anim=0};
+function blink(set,times,then){stop();show(0,0);let i=0;anim=setInterval(()=>{set.forEach(e=>e.classList.toggle('on',i%2===0));if(++i>=times*2){stop();show(0,0);then&&then()}},RM?600:200)}
+function reply(){const r=s.rows.at(-1);if(s.phase==='play'&&r&&!hide)show(r[1],r[2]);else show(0,0)}
+function draw(){
+ $('entry').textContent=s.phase==='play'?s.entry.padEnd(s.len||3,'–'):s.phase==='scan'?'':s.secret.slice(0,s.len||5);
+ $('msg').textContent=s.msg;
+ $('log').innerHTML=s.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')||'<tr><td colspan="3" style="font-weight:400;letter-spacing:0;font-size:16px">Your guesses appear here.</td></tr>';
+ for(const b of $('marks').children){const m=s.marks[b.dataset.d]||0;b.className=['','no','yes'][m];b.setAttribute('aria-label',b.dataset.d+[' unmarked',' crossed out',' kept'][m])}
+ $('who').textContent=s.scores.length&&s.phase==='play'?`Player ${s.scores.length+1}`:'Score sheet';
+ $('scores').textContent=s.scores.length?'Guesses on this number: '+s.scores.map((n,i)=>`player ${i+1}, ${n}`).join('; ')+'.':'';
+ $('undo').disabled=!s.entry||s.phase!=='play';$('give').disabled=s.phase!=='play';
+}
+function newGame(){stop();s=fresh();s.phase='scan';s.msg='Picking a number…';shortTest='';draw();let i=0;show(0,0);
+ anim=setInterval(()=>{all.forEach((e,j)=>e.classList.toggle('on',j%5===4-i%5));if(++i>10){stop();show(0,0);s.phase='play';s.msg='Enter 3, 4 or 5 digits, then E.';last=Date.now();draw()}},RM?200:110)}
+function enter(){
+ if(s.phase==='won'){stop();Object.assign(s,{entry:'',rows:[],marks:{},phase:'play',msg:`Same number, ${s.len} digits. Next player!`});show(0,0);return}
+ if(s.phase!=='play')return;
+ const g=s.entry;if(!g)return;
+ if(shortTest==='7'&&g==='12345'&&!s.len){s.entry='';shortTest='';s.msg='Light test: everything works.';blink(all,5);return}
+ shortTest=g;
+ if(s.len?g.length!==s.len:g.length<3){s.entry='';s.msg=s.len?`Enter ${s.len} digits.`:'Enter 3, 4 or 5 digits.';blink(s.len?[N[s.len-1]]:N.slice(2),4,reply);return}
+ s.len=g.length;const [n,q]=score(s.secret.slice(0,s.len),g);s.rows.push([g,n,q]);s.entry='';hide=0;stop();
+ if(q===s.len){s.phase='won';s.scores.push(s.rows.length);s.msg=`Solved in ${s.rows.length} guess${s.rows.length>1?'es':''}! R: new number. E: same number, next player.`;blink(all,12)}
+ else{s.msg=n?`${n} present, ${q} in place.`:'None of these digits.';show(n,q)}
+}
+function press(k){last=Date.now();
+ if(k==='R')return newGame();
+ if(k==='E')enter();else if(s.phase==='play'&&s.entry.length<5){s.entry+=k}
+ draw()}
+$('keys').onclick=e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)};
+$('marks').onclick=e=>{const b=e.target.closest('button');if(b){s.marks[b.dataset.d]=((s.marks[b.dataset.d]||0)+1)%3;draw()}};
+const undo=()=>{if(s.phase==='play'){s.entry=s.entry.slice(0,-1);draw()}};
+$('undo').onclick=undo;
+$('give').onclick=()=>{if(s.phase!=='play')return;stop();show(0,0);s.phase='lost';s.msg='That was the number. Press R to play again.';draw()};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==='Enter'&&e.target.closest?.('button')&&!e.target.dataset.k)return;
+ const k=e.key==='Enter'?'E':e.key.toUpperCase();if(e.key==='Backspace'){e.preventDefault();return undo()}
+ const b=/^[0-9RE]$/.test(k)&&document.querySelector(`[data-k="${k}"]`);if(!b||e.repeat)return;e.preventDefault();press(k);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),120)});
+// Ready light: steady, blinks after 30 s, faster after 60 s; the result clears after 30 s
+setInterval(()=>{const t=Date.now()-last,on=s.phase==='play'&&(t<30000||Math.floor(t/(t<60000?700:250))%2===0);$('rdy').classList.toggle('on',on);
+ if(t>30000&&!hide&&s.phase==='play'&&!anim){hide=1;reply()}},120);
+// Keep the game on the device when the app goes to the background
+const KEY='mystery-number';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>document.hidden&&save());
+let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(old?.secret&&old.phase!=='scan'){s=old;draw();reply()}else newGame();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+}</script>
+</body></html>
